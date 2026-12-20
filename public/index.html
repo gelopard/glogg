@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f1c">
+<title>Glöggprovning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%234a0f1c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e8b04a'/%3E%3C/svg%3E">
+<style>
+:root {
+  --wine: #4a0f1c; --wine2: #651627; --deep: #2b0810; --cream: #fbf3e4; --paper: #fffaf0;
+  --gold: #e8b04a; --ink: #2a1a16; --muted: #8a6f66; --line: #e6d8c2; --green: #2f6b4a;
+}
+* { box-sizing: border-box; }
+:root { --ease: cubic-bezier(.2, .8, .2, 1); --dur: .4s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop { 0% { transform: scale(.82); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(.4); opacity: 0; } }
+@keyframes snow { from { transform: translate3d(0, -5vh, 0); } to { transform: translate3d(var(--sway), 105vh, 0); } }
+@keyframes drop { 0% { transform: translate3d(0, -10vh, 0) rotate(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(var(--sway), 105vh, 0) rotate(var(--rot)); opacity: 0; } }
+#snow, #fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#snow { z-index: 0; }
+#fx { z-index: 5; }
+#snow i { position: absolute; top: 0; border-radius: 50%; background: #fff; animation: snow linear infinite; will-change: transform; }
+#fx i { position: absolute; font-style: normal; line-height: 1; will-change: transform, opacity; }
+#fx i.fly { animation: fly .75s var(--ease) forwards; }
+#fx i.drop { top: 0; animation: drop linear forwards; }
+main { position: relative; z-index: 1; }
+.enter .head, .enter .card, .enter .progress, .enter .banner { animation: rise var(--dur) var(--ease) both; }
+.enter > :nth-child(2), .enter .screen > :nth-child(1) { animation-delay: .05s; }
+.enter > :nth-child(3) { animation-delay: .1s; }
+.enter > :nth-child(4) { animation-delay: .15s; }
+.enter > :nth-child(5) { animation-delay: .2s; }
+.enter > :nth-child(6) { animation-delay: .25s; }
+.enter > :nth-child(n+7) { animation-delay: .3s; }
+.enter .res { animation: rise var(--dur) var(--ease) both; }
+.enter .res:nth-child(1) { animation-delay: .75s; }
+.enter .res:nth-child(2) { animation-delay: .6s; }
+.enter .res:nth-child(3) { animation-delay: .45s; }
+.enter .res:nth-child(4) { animation-delay: .3s; }
+.enter .res:nth-child(5) { animation-delay: .15s; }
+.enter .res .bar i { animation: grow .9s var(--ease) .5s both; }
+.res .bar i { transform-origin: left; transition: width .6s var(--ease); }
+.scores button { transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), transform .15s var(--ease); }
+.scores button:active { transform: scale(.94); }
+.scores button.pop { animation: pop var(--dur) var(--ease); }
+.saved { animation: fade .3s var(--ease); }
+.chip { transition: background-color .4s var(--ease), color .4s var(--ease); }
+.card.done { box-shadow: 0 6px 22px rgba(0,0,0,.28), inset 0 0 0 2px var(--gold); transition: box-shadow var(--dur) var(--ease); }
+
+/* ---------- Finale ---------- */
+@keyframes slam { 0% { transform: scale(4); opacity: 0; } 55% { transform: scale(.92); opacity: 1; } 75% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes shake { 0%, 100% { transform: translate(0); } 15% { transform: translate(-10px, 4px) rotate(-.6deg); } 30% { transform: translate(9px, -5px) rotate(.5deg); } 45% { transform: translate(-7px, 3px); } 60% { transform: translate(6px, -2px); } 80% { transform: translate(-3px, 1px); } }
+@keyframes flip { from { transform: perspective(900px) rotateY(88deg) scale(.9); opacity: 0; } to { transform: perspective(900px) rotateY(0) scale(1); opacity: 1; } }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: .55; } 50% { transform: scale(1.5); opacity: 1; } }
+@keyframes beat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.09); } 24% { transform: scale(1); } 36% { transform: scale(1.06); } }
+@keyframes sag { to { transform: rotate(-3deg) translateY(10px); } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(232,176,74,.0), 0 10px 40px rgba(0,0,0,.4); } 50% { box-shadow: 0 0 60px 12px rgba(232,176,74,.55), 0 10px 40px rgba(0,0,0,.4); } }
+@keyframes crown { 0% { transform: translateY(-120px) rotate(-25deg); opacity: 0; } 60% { transform: translateY(8px) rotate(6deg); opacity: 1; } 100% { transform: translateY(0) rotate(0); opacity: 1; } }
+@keyframes upbar { from { transform: scaleY(0); } }
+main.final { max-width: none; padding: 0; }
+.stage { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4vmin 5vmin 11vmin; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.stage.shake { animation: shake .6s var(--ease) .15s; }
+.stage .eyebrow { color: var(--gold); letter-spacing: .22em; text-transform: uppercase; font-size: clamp(13px, 2.2vmin, 22px); font-weight: 700; }
+.stage h1 { font-size: clamp(34px, 8vmin, 96px); line-height: 1.05; margin-top: 1vmin; }
+.stage .lead { font-size: clamp(17px, 3vmin, 30px); color: #e9d5c9; margin: 2vmin 0 0; }
+.fplace { font-family: Georgia, serif; font-weight: 700; font-size: clamp(120px, 38vmin, 420px); line-height: .9; color: var(--gold); text-shadow: 0 8px 40px rgba(0,0,0,.5); animation: slam .7s var(--ease) both; }
+.fplace.win { animation: slam .7s var(--ease) both, beat 1.3s ease-in-out 1s infinite; }
+.ftag { font-family: Georgia, serif; font-size: clamp(22px, 5vmin, 56px); font-weight: 700; margin-top: 2vmin; animation: rise .5s var(--ease) .55s both; }
+.dots { display: flex; gap: 2vmin; justify-content: center; margin-top: 5vmin; animation: fade .4s 1s both; }
+.dots i { width: 2.2vmin; height: 2.2vmin; min-width: 10px; min-height: 10px; border-radius: 50%; background: var(--cream); animation: pulse 1s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: .18s; } .dots i:nth-child(3) { animation-delay: .36s; }
+.fcard { background: var(--paper); color: var(--ink); border-radius: 3vmin; padding: 4vmin; width: min(1100px, 94vw); display: flex; gap: 4vmin; align-items: center; text-align: left; box-shadow: 0 10px 40px rgba(0,0,0,.4); animation: flip .8s var(--ease) both; }
+.fcard.low { animation: flip .8s var(--ease) both, sag 1.2s var(--ease) 1.6s forwards; }
+.fcard.win { animation: flip .8s var(--ease) both, glow 2.4s ease-in-out 1s infinite; }
+.fcard .bottle { width: min(30vmin, 300px); aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2vmin; flex: none; background: #f0e4cf; }
+.fcard .body { flex: 1; min-width: 0; }
+.fbadge { display: inline-block; background: var(--wine); color: var(--cream); border-radius: 99px; padding: .6vmin 2vmin; font-weight: 700; font-size: clamp(14px, 2.4vmin, 24px); }
+.fcard.win .fbadge { background: var(--gold); color: var(--deep); }
+.fname { font-family: Georgia, serif; font-weight: 700; font-size: clamp(30px, 7vmin, 80px); line-height: 1.05; color: var(--wine); margin: 1.5vmin 0 0; overflow-wrap: anywhere; }
+.fsecret { font-size: clamp(17px, 3.2vmin, 34px); color: var(--muted); margin-top: .6vmin; animation: rise .5s var(--ease) 1.1s both; }
+.fscore { display: flex; align-items: baseline; gap: 1.5vmin; margin-top: 2vmin; }
+.fscore b { font-family: Georgia, serif; font-size: clamp(54px, 13vmin, 150px); line-height: 1; color: var(--wine); font-variant-numeric: tabular-nums; }
+.fscore span { font-size: clamp(16px, 3vmin, 30px); color: var(--muted); }
+.fverdict { font-family: Georgia, serif; font-style: italic; font-size: clamp(18px, 3.6vmin, 40px); margin-top: 1.5vmin; animation: rise .5s var(--ease) 1.9s both; }
+.fdist { display: flex; gap: 1.2vmin; align-items: flex-end; height: 11vmin; margin-top: 2.5vmin; }
+.fdist div { flex: 1; max-width: 9vmin; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: clamp(11px, 1.8vmin, 18px); color: var(--muted); font-weight: 700; }
+.fdist i { display: block; width: 100%; background: var(--wine); border-radius: .8vmin .8vmin 0 0; transform-origin: bottom; animation: upbar .7s var(--ease) 1.3s both; min-height: 2px; }
+.ffacts { font-size: clamp(14px, 2.3vmin, 24px); color: #5a463f; margin-top: 2vmin; animation: rise .5s var(--ease) 2.3s both; }
+.fquotes { display: flex; flex-wrap: wrap; gap: 1.2vmin; margin-top: 2vmin; }
+.fquote { background: #f0e4cf; border-radius: 2vmin 2vmin 2vmin .4vmin; padding: 1.2vmin 1.8vmin; font-size: clamp(14px, 2.3vmin, 24px); max-width: 100%; text-align: left; animation: rise .5s var(--ease) both; }
+.fquote q { font-family: Georgia, serif; font-style: italic; overflow-wrap: anywhere; }
+.fquote span { display: block; color: var(--muted); font-size: .8em; font-weight: 700; margin-top: .3vmin; }
+.crown { font-size: clamp(60px, 14vmin, 160px); line-height: .8; color: var(--gold); animation: crown .9s var(--ease) .6s both; text-shadow: 0 6px 24px rgba(0,0,0,.4); }
+.awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 3vmin; width: min(1200px, 94vw); margin-top: 4vmin; }
+.award { background: var(--paper); color: var(--ink); border-radius: 2.5vmin; padding: 3vmin; animation: flip .7s var(--ease) both; }
+.award:nth-child(2) { animation-delay: .5s; } .award:nth-child(3) { animation-delay: 1s; } .award:nth-child(4) { animation-delay: 1.5s; }
+.award .t { color: var(--muted); font-weight: 700; font-size: clamp(13px, 2vmin, 20px); text-transform: uppercase; letter-spacing: .08em; }
+.award .w { font-family: Georgia, serif; font-weight: 700; color: var(--wine); font-size: clamp(24px, 4.6vmin, 52px); margin: 1vmin 0; overflow-wrap: anywhere; }
+.award .d { font-size: clamp(14px, 2.2vmin, 22px); color: #5a463f; }
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 2vmin; width: min(1000px, 94vw); height: 46vmin; margin-top: 3vmin; }
+.podium .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; }
+.podium .who { font-family: Georgia, serif; font-weight: 700; font-size: clamp(16px, 3.4vmin, 38px); overflow-wrap: anywhere; animation: rise .5s var(--ease) both; }
+.podium .who small { display: block; font: 400 clamp(12px, 2vmin, 20px) -apple-system, sans-serif; color: #e9d5c9; }
+.podium .block { background: var(--paper); color: var(--wine); border-radius: 1.5vmin 1.5vmin 0 0; margin-top: 1.2vmin; font-family: Georgia, serif; font-weight: 700; font-size: clamp(30px, 8vmin, 90px); display: flex; align-items: flex-start; justify-content: center; padding-top: 1vmin; transform-origin: bottom; animation: upbar .9s var(--ease) both; }
+.podium .p1 .block { height: 62%; background: var(--gold); color: var(--deep); animation-delay: 1.2s; } .podium .p1 .who { animation-delay: 1.9s; }
+.podium .p2 .block { height: 44%; animation-delay: .6s; } .podium .p2 .who { animation-delay: 1.3s; }
+.podium .p3 .block { height: 30%; animation-delay: 0s; } .podium .p3 .who { animation-delay: .7s; }
+.rest { margin-top: 3vmin; color: #e9d5c9; font-size: clamp(14px, 2.4vmin, 24px); animation: fade .6s 2.4s both; }
+.fnav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); z-index: 6; color: #cdb3a8; font-size: 14px; }
+.fnav button, .fnav a { background: rgba(255,255,255,.1); color: var(--cream); border: 0; min-height: 44px; }
+.fnav .gold { background: var(--gold); color: var(--deep); }
+@media (max-width: 700px) { .fcard { flex-direction: column; text-align: center; } .fscore { justify-content: center; } .fdist { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  #snow, #fx { display: none; }
+}
+html { -webkit-text-size-adjust: 100%; background: var(--deep); }
+body {
+  margin: 0; min-height: 100dvh; color: var(--cream);
+  background: radial-gradient(120% 80% at 50% 0%, var(--wine2), var(--wine) 45%, var(--deep));
+  font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 620px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+main.wide { max-width: 1200px; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; margin: 0; }
+h1 { font-size: 30px; line-height: 1.15; }
+h2 { font-size: 21px; }
+.head { text-align: center; padding: 14px 0 20px; }
+.head .eyebrow { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; font-weight: 700; }
+.head p { margin: 6px 0 0; color: #e9d5c9; }
+.card { background: var(--paper); color: var(--ink); border-radius: 16px; padding: 16px; margin: 0 0 14px; box-shadow: 0 6px 22px rgba(0,0,0,.28); }
+.card h2 { color: var(--wine); }
+label { display: block; font-size: 14px; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
+input, textarea {
+  width: 100%; font: inherit; color: var(--ink); background: #fff; border: 1.5px solid var(--line);
+  border-radius: 10px; padding: 11px 12px; min-height: 46px;
+}
+textarea { resize: vertical; min-height: 46px; }
+input:focus, textarea:focus, button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button, a.btn {
+  font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 12px 18px; min-height: 48px;
+  background: var(--wine); color: var(--cream); cursor: pointer; text-decoration: none; display: inline-flex;
+  align-items: center; justify-content: center;
+}
+button.gold { background: var(--gold); color: var(--deep); }
+button.ghost, a.ghost { background: transparent; color: var(--wine); border: 1.5px solid var(--wine); }
+button.small { min-height: 40px; padding: 6px 12px; font-size: 15px; }
+button.full { width: 100%; margin-top: 16px; }
+button:disabled { opacity: .5; cursor: default; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.itemrow { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; margin-bottom: 8px; }
+.itemrow button { min-height: 46px; padding: 0; }
+.hint { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+.err { color: #a3182f; font-weight: 600; margin: 10px 0 0; min-height: 1.4em; }
+.banner { background: var(--gold); color: var(--deep); border-radius: 12px; padding: 10px 14px; font-weight: 700; text-align: center; margin-bottom: 14px; }
+.scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0 10px; }
+.scores button {
+  min-height: 56px; padding: 0; border-radius: 12px; background: #fff; color: var(--ink);
+  border: 1.5px solid var(--line); font-size: 22px;
+}
+.scores button[aria-pressed="true"] { background: var(--wine); color: var(--cream); border-color: var(--wine); }
+.scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: -6px; }
+.cinfo { display: flex; gap: 12px; align-items: center; margin-top: 8px; color: var(--muted); font-weight: 600; }
+.cinfo:empty { display: none; }
+.check { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; color: var(--ink); font-size: 16px; cursor: pointer; }
+.check input { width: 24px; height: 24px; min-height: 0; flex: none; accent-color: var(--wine); }
+#credit { position: relative; z-index: 1; text-align: center; color: #cdb3a8; font-size: 13px; padding: 0 16px calc(22px + env(safe-area-inset-bottom)); }
+#credit a, .fcredit a, .fnav .by { color: var(--gold); font-weight: 700; text-decoration: none; }
+#credit a:hover, .fcredit a:hover { text-decoration: underline; }
+.fcredit { margin-top: 4vmin; color: #cdb3a8; font-size: clamp(13px, 2vmin, 20px); animation: fade .6s 2.6s both; }
+.fnav .by { background: none; min-height: 0; padding: 0; display: inline; }
+.ctitle { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.saved { font-size: 13px; color: var(--green); font-weight: 700; white-space: nowrap; }
+.saved.bad { color: #a3182f; }
+.progress { text-align: center; color: #e9d5c9; margin: 0 0 14px; }
+.res { display: grid; grid-template-columns: 30px 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.res:first-of-type { border-top: 0; }
+.res .nm { display: flex; align-items: center; gap: 10px; }
+.thumb { width: 56px; height: 72px; object-fit: cover; border-radius: 8px; flex: none; display: block; background: #f0e4cf; }
+.screen .thumb { width: 84px; height: 108px; }
+.pic { position: relative; min-height: 46px; border: 1.5px solid var(--wine); border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--wine); font-size: 13px; font-weight: 700; overflow: hidden; margin: 0; }
+.pic input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; min-height: 0; cursor: pointer; }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pic:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.res .rank { font-family: Georgia, serif; font-size: 22px; font-weight: 700; color: var(--gold); text-align: center; }
+.res .nm { font-weight: 700; }
+.res .sub { color: var(--muted); font-size: 14px; font-weight: 400; }
+.res .avg { font-family: Georgia, serif; font-size: 24px; font-weight: 700; color: var(--wine); }
+.res .bar { grid-column: 2 / 4; height: 8px; background: #f0e4cf; border-radius: 5px; overflow: hidden; }
+.res .bar i { display: block; height: 100%; background: var(--wine); border-radius: 5px; }
+.res .notes { grid-column: 2 / 4; font-size: 14px; color: #5a463f; }
+.res .notes div { margin-top: 3px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { padding: 7px 6px; text-align: center; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 13px; color: var(--muted); }
+.scroll { overflow-x: auto; }
+.qr { background: #fff; border-radius: 14px; padding: 8px; width: 100%; max-width: 300px; display: block; margin: 0 auto; }
+.code { font-family: Georgia, serif; font-size: 40px; letter-spacing: .16em; font-weight: 700; text-align: center; color: var(--wine); }
+.url { text-align: center; color: var(--muted); word-break: break-all; }
+.screen { display: grid; grid-template-columns: minmax(280px, 400px) 1fr; gap: 20px; align-items: start; }
+.screen .qr { max-width: none; }
+.screen .card { font-size: 20px; }
+.screen .res .avg { font-size: 34px; }
+.screen .res .nm { display: flex; align-items: center; gap: 10px; }
+.thumb { width: 56px; height: 72px; object-fit: cover; border-radius: 8px; flex: none; display: block; background: #f0e4cf; }
+.screen .thumb { width: 84px; height: 108px; }
+.pic { position: relative; min-height: 46px; border: 1.5px solid var(--wine); border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--wine); font-size: 13px; font-weight: 700; overflow: hidden; margin: 0; }
+.pic input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; min-height: 0; cursor: pointer; }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pic:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.res .rank { font-size: 30px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: #f0e4cf; border-radius: 20px; padding: 6px 12px; font-weight: 600; }
+.chip.done { background: var(--green); color: #fff; }
+@media (max-width: 760px) { .screen { grid-template-columns: 1fr; } }
+
+/* ---------- Access: contrast 7:1, visible focus, 44 px targets, narrow screens ---------- */
+:root { --muted: #5a443d; --green: #1f5437; --goldtext: #f5cd7a; --err: #8f1228; --edge: #7a6058; }
+body { line-height: 1.5; }
+.head .eyebrow, .stage .eyebrow { color: var(--goldtext); }
+#credit a, .fcredit a, .fnav .by { color: var(--goldtext); text-decoration: underline; text-underline-offset: 3px; }
+.err, .saved.bad { color: var(--err); }
+.res .rank { color: var(--wine); }
+::placeholder { color: #5f4b44; opacity: 1; }
+input, textarea, .scores button { border-color: var(--edge); }
+.scores button[aria-pressed="true"] { border-color: var(--wine); }
+input:focus, textarea:focus, button:focus-visible, a:focus-visible, .scroll:focus-visible, .pic:focus-within {
+  outline: 3px solid var(--deep); outline-offset: 2px; box-shadow: 0 0 0 8px var(--goldtext);
+}
+button.small, a.btn.small, .fnav button, .fnav a.btn { min-height: 44px; }
+.check { min-height: 44px; }
+.fnav .by { display: inline-block; padding: 12px 6px; }
+.fnav { font-size: 15px; color: #e9d5c9; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#credit button { display: block; margin: 10px auto 0; background: transparent; color: var(--cream); border: 1.5px solid #cdb3a8; font-size: 14px; min-height: 44px; padding: 8px 16px; }
+#credit { font-size: 14px; color: #e9d5c9; }
+html.still *, html.still *::before, html.still *::after { animation: none !important; transition: none !important; }
+html.still #snow, html.still #fx { display: none; }
+@media (max-width: 520px) {
+  .itemrow { grid-template-columns: 1fr 52px 52px !important; }
+  .itemrow input[name=label] { grid-column: 1 / -1; }
+  .itemrow:not([data-id]) { grid-template-columns: 1fr 52px !important; }
+  .itemrow { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<main id="app"></main>
+<footer id="credit">Gjord av <a href="https://gelopard.com/" target="_blank" rel="noopener">Gelopard<span class="sr"> (öppnas i ny flik)</span></a>. <span lang="en">Tailoring toys and tools.</span>
+<button type="button" id="motion"></button></footer>
+<div id="fx" aria-hidden="true"></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  const app = document.getElementById("app");
+  const parts = location.pathname.split("/").filter(Boolean);
+  const code = parts[0] && /^[A-Za-z]{4}$/.test(parts[0]) ? parts[0].toUpperCase() : null;
+  const mode = !code ? "home" : parts[1] === "admin" ? "admin" : parts[1] === "skarm" ? "screen" : parts[1] === "final" ? "final" : "play";
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (n) => (n === null || n === undefined ? "–" : n.toFixed(1).replace(".", ","));
+
+  let pid = store.get("glogg-pid");
+  if (!pid) {
+    pid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+    store.set("glogg-pid", pid);
+  }
+
+  // The admin enters scores for someone without a phone: a one-off id in the address.
+  const qp = new URLSearchParams(location.search).get("p") || "";
+  let manual = /^[A-Za-z0-9-]{6,40}$/.test(qp);
+
+  // ---------- Motion ----------
+  // Decoration only: nothing here may stop a score from being saved.
+  const reduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let still = reduced || store.get("glogg-still") === "1";
+  document.documentElement.classList.toggle("still", still);
+  const fx = document.getElementById("fx");
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const BITS = [["\u2726", "#e8b04a"], ["\u2726", "#fbf3e4"], ["\u25cf", "#2f6b4a"], ["\u25cf", "#c0392b"], ["\u2744\ufe0e", "#fbf3e4"], ["\u2726", "#e8b04a"]];
+  function bit(cls, css) {
+    const [ch, col] = BITS[Math.floor(Math.random() * BITS.length)];
+    const el = document.createElement("i");
+    el.className = cls;
+    el.textContent = ch;
+    el.style.cssText = `color:${col};font-size:${Math.round(rnd(10, 20))}px;${css}`;
+    el.addEventListener("animationend", () => el.remove());
+    fx.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
+  }
+  function burst(target, n = 12) {
+    if (still) return;
+    try {
+      const r = target.getBoundingClientRect();
+      for (let k = 0; k < n; k++) {
+        const ang = rnd(0, Math.PI * 2), d = rnd(40, 95);
+        bit("fly", `left:${r.left + r.width / 2 - 7}px;top:${r.top + r.height / 2 - 9}px;--dx:${Math.cos(ang) * d}px;--dy:${Math.sin(ang) * d - 20}px;--rot:${rnd(-180, 180)}deg`);
+      }
+    } catch {}
+  }
+  function shower(n = 60) {
+    if (still) return;
+    try {
+      for (let k = 0; k < n; k++) {
+        bit("drop", `left:${rnd(0, 100)}vw;--sway:${rnd(-60, 60)}px;--rot:${rnd(-360, 360)}deg;animation-duration:${rnd(1.8, 3.6)}s;animation-delay:${rnd(0, 0.9)}s;font-size:${Math.round(rnd(12, 26))}px`);
+      }
+    } catch {}
+  }
+  function snowfall() {
+    const snow = document.getElementById("snow");
+    snow.textContent = "";
+    if (!still) {
+      for (let k = 0; k < 18; k++) {
+        const f = document.createElement("i");
+        const size = rnd(2, 5);
+        f.style.cssText = `left:${rnd(0, 100)}vw;width:${size}px;height:${size}px;opacity:${rnd(0.15, 0.5)};--sway:${rnd(-40, 40)}px;animation-duration:${rnd(9, 20)}s;animation-delay:${-rnd(0, 20)}s`;
+        snow.appendChild(f);
+      }
+    }
+  }
+  try {
+    snowfall();
+    const mb = document.getElementById("motion");
+    const label = () => { mb.textContent = still ? "Slå på rörelse" : "Stäng av rörelse"; };
+    label();
+    mb.onclick = () => {
+      still = !still;
+      store.set("glogg-still", still ? "1" : "0");
+      document.documentElement.classList.toggle("still", still);
+      document.getElementById("fx").textContent = "";
+      snowfall(); label();
+    };
+  } catch {}
+  let entered = "";
+  function enter(kind) {
+    if (kind === entered) return;
+    entered = kind;
+    app.classList.remove("enter");
+    void app.offsetWidth;
+    app.classList.add("enter");
+    clearTimeout(enter.t);
+    enter.t = setTimeout(() => app.classList.remove("enter"), 2200);
+  }
+  let lastSig = "";
+
+  // Says out loud what changed, for screen readers.
+  const live = document.getElementById("live");
+  let said = "";
+  function say(text) { if (text === said) return; said = text; live.textContent = ""; setTimeout(() => { live.textContent = text; }, 60); }
+
+  let token = "";
+  if (code) {
+    if (location.hash.length > 1) store.set("glogg-admin-" + code, location.hash.slice(1));
+    token = store.get("glogg-admin-" + code) || "";
+  }
+  // A participant link from the admin gives a phone its place back.
+  if (manual && !token && mode === "play") {
+    pid = qp;
+    store.set("glogg-pid", pid);
+    history.replaceState(null, "", "/" + code);
+  }
+  manual = manual && !!token && mode === "play";
+  if (manual) pid = qp;
+
+  async function api(path, body) {
+    const opt = { headers: {} };
+    if (token && (mode === "admin" || mode === "final" || manual)) opt.headers["x-admin"] = token;
+    if (body) { opt.method = "POST"; opt.body = JSON.stringify(body); opt.headers["content-type"] = "application/json"; }
+    const res = await fetch(path, opt);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Det gick inte. Försök igen.");
+    return data;
+  }
+
+  function head(title, sub) {
+    return `<div class="head"><div class="eyebrow">Glöggprovning</div><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ""}</div>`;
+  }
+
+  function results(items, withNotes) {
+    const sorted = [...items].sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1));
+    const place = (it) => sorted.findIndex((x) => x.avg !== null && Math.abs(x.avg - it.avg) < 0.005) + 1;
+    return sorted.map((it, i) => `
+      <div class="res">
+        <div class="rank">${it.avg === null ? "" : `<span class="sr">Plats </span>${place(it)}`}</div>
+        <div class="nm">${it.photo ? `<a href="/api/t/${code}/img?item=${it.id}&v=${it.photo}" target="_blank" rel="noopener"><img class="thumb" src="/api/t/${code}/img?item=${it.id}&v=${it.photo}" alt="Flaskan för ${esc(it.label)}, öppnas i ny flik"></a>` : ""}
+          <div>${esc(it.label)}${it.secret ? ` <span class="sub">${esc(it.secret)}</span>` : ""}
+          <div class="sub">${it.votes} betyg</div></div></div>
+        <div class="avg">${fmt(it.avg)}</div>
+        <div class="bar"><i style="width:${it.avg ? it.avg * 20 : 0}%"></i></div>
+        ${withNotes && it.notes && it.notes.length ? `<div class="notes">${it.notes.map((n) => `<div><b>${esc(n.name)}:</b> ${esc(n.note)}</div>`).join("")}</div>` : ""}
+      </div>`).join("");
+  }
+
+  function counts(s) {
+    return `<div class="chips" style="margin-top:14px">${s.items.map((it) => `<span class="chip ${s.people && it.votes >= s.people ? "done" : ""}">${esc(it.label)}: ${it.votes} av ${s.people}</span>`).join("")}</div>`;
+  }
+
+  function table(s, remove) {
+    return `<table><thead><tr><th>Namn</th>${s.items.map((it) => `<th>${esc(it.label)}</th>`).join("")}${remove ? `<th><span class="sr">Ändra eller ta bort</span></th>` : ""}</tr></thead>
+      <tbody>${s.table.map((p) => `<tr><td>${esc(p.name)}</td>${p.scores.map((x) => `<td>${x ?? "–"}</td>`).join("")}${remove ? `<td style="white-space:nowrap"><a class="btn ghost small" href="/${code}?p=${encodeURIComponent(p.pid)}">Ändra</a> <button class="ghost small" data-rm="${esc(p.pid)}">Ta bort</button></td>` : ""}</tr>`).join("")}</tbody></table>`;
+  }
+
+  // ---------- Home ----------
+  function home() {
+    document.title = "Glöggprovning";
+    const rows = (n) => Array.from({ length: n }, (_, i) => itemRow(`Glögg ${i + 1}`)).join("");
+    function itemRow(label) {
+      return `<div class="itemrow"><input name="label" value="${esc(label)}" aria-label="Visas som" maxlength="40">
+        <input name="secret" placeholder="Riktigt namn" aria-label="Riktigt namn" maxlength="60">
+        <button type="button" class="ghost" data-del aria-label="Ta bort">×</button></div>`;
+    }
+    app.innerHTML = head("Ny provning") + `
+      <form class="card" id="new">
+        <label for="name">Provningens namn</label>
+        <input id="name" value="Glöggprovning ${new Date().getFullYear()}" maxlength="60">
+        <label>Glöggsorter</label>
+        <div id="items">${rows(6)}</div>
+        <p class="hint">Första fältet är namnet deltagarna ser. Riktigt namn visas först när du visar resultatet. Lämna tomt om provningen inte är blind.</p>
+        <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="add">Lägg till glögg</button></div>
+        <p class="err" id="err" role="alert"></p>
+        <button class="full">Skapa provning</button>
+      </form>
+      <form class="card" id="joinf">
+        <h2>Gå med i en provning</h2>
+        <label for="jc">Kod</label>
+        <div class="row"><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" style="flex:1;text-transform:uppercase;letter-spacing:.2em">
+        <button>Gå med</button></div>
+      </form>`;
+    const items = app.querySelector("#items");
+    app.querySelector("#add").onclick = () => {
+      if (items.children.length >= 12) return;
+      items.insertAdjacentHTML("beforeend", itemRow(`Glögg ${items.children.length + 1}`));
+    };
+    items.onclick = (e) => { if (e.target.closest("[data-del]") && items.children.length > 1) e.target.closest(".itemrow").remove(); };
+    app.querySelector("#joinf").onsubmit = (e) => {
+      e.preventDefault();
+      const c = app.querySelector("#jc").value.trim().toUpperCase();
+      if (/^[A-Z]{4}$/.test(c)) location.href = "/" + c;
+    };
+    app.querySelector("#new").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector("button.full");
+      btn.disabled = true;
+      try {
+        const list = [...items.children].map((r) => ({ label: r.querySelector("[name=label]").value, secret: r.querySelector("[name=secret]").value }));
+        const out = await api("/api/new", { name: app.querySelector("#name").value, items: list });
+        store.set("glogg-admin-" + out.code, out.token);
+        location.href = `/${out.code}/admin#${out.token}`;
+      } catch (err) { app.querySelector("#err").textContent = err.message; btn.disabled = false; }
+    };
+  }
+
+  // ---------- Participant ----------
+  let drawnKey = "";
+  const timers = {};
+  const unsaved = new Set();
+
+  let renaming = false;
+  function playJoin(s, error) {
+    drawnKey = "join";
+    app.innerHTML = head(s.name, manual ? "Mata in betyg åt en deltagare." : `${s.items.length} sorter. Betygsätt var och en från 1 till 5.`) + `
+      <form class="card" id="join">
+        <label for="nm">${manual ? "Deltagarens namn" : "Ditt namn"}</label>
+        <input id="nm" maxlength="30" autocomplete="nickname" required value="${esc(s.me ? s.me.name : "")}">
+        <p class="hint">Välj vilket namn du vill. Det visas först när resultatet visas.</p>
+        <p class="err" id="err" role="alert">${esc(error || "")}</p>
+        <button class="full">${s.me ? "Spara" : "Börja"}</button>
+      </form>`;
+    app.querySelector("#join").onsubmit = async (e) => {
+      e.preventDefault();
+      try { const out = await api(`/api/t/${code}/join`, { pid, name: app.querySelector("#nm").value }); renaming = false; drawnKey = ""; render(out); }
+      catch (err) { app.querySelector("#err").textContent = err.message; }
+    };
+    enter("join");
+    app.querySelector("#nm").focus();
+  }
+
+  // Shown only when the admin has chosen to show names and bottles during the voting.
+  function cinfo(it) {
+    const src = it.photo ? `/api/t/${code}/img?item=${it.id}&v=${it.photo}` : "";
+    return {
+      sig: `${it.photo || ""}|${it.secret || ""}`,
+      html: (src ? `<a href="${src}" target="_blank" rel="noopener"><img class="thumb" src="${src}" alt="Flaskan för ${esc(it.label)}, öppnas i ny flik"></a>` : "") + (it.secret ? `<span>${esc(it.secret)}</span>` : ""),
+    };
+  }
+  const cnt = (it, s) => `${it.votes} av ${s.people} har röstat`;
+
+  function playCards(s) {
+    const key = "cards" + s.open + s.items.map((it) => it.id).join(",");
+    if (!s.open && !manual) say("Röstningen är stängd.");
+    if (drawnKey === key) {
+      for (const it of s.items) {
+        const c = app.querySelector(`section[data-item="${it.id}"] .cinfo`);
+        const want = cinfo(it);
+        if (c && c.dataset.sig !== want.sig) { c.dataset.sig = want.sig; c.innerHTML = want.html; }
+      }
+      for (const it of s.items) {
+        const t = app.querySelector(`section[data-item="${it.id}"] h2`);
+        if (t && t.textContent !== it.label) t.textContent = it.label;
+        const c = app.querySelector(`section[data-item="${it.id}"] .cnt`);
+        if (c) c.textContent = cnt(it, s);
+      }
+      progress();
+      return;
+    }
+    drawnKey = key;
+    app.innerHTML = head(s.name, manual ? `Betyg för ${esc(s.me.name)}` : `Hej ${esc(s.me.name)}.`) +
+      `<p class="progress" style="margin-top:-12px"><button class="small" id="rename" style="background:transparent;border:1.5px solid var(--goldtext);color:var(--goldtext)">Byt namn</button></p>` +
+      (s.open ? "" : `<div class="banner">Röstningen är stängd.</div>`) +
+      `<p class="progress" id="prog" role="status"></p>` +
+      s.items.map((it) => {
+        const v = s.me.votes[it.id] || {};
+        return `<section class="card" data-item="${it.id}">
+          <div class="ctitle"><h2>${esc(it.label)}</h2><span class="saved" aria-live="polite"></span></div>
+          <div class="cinfo" data-sig="${esc(cinfo(it).sig)}">${cinfo(it).html}</div>
+          <div class="scores" role="group" aria-label="Betyg för ${esc(it.label)}">
+            ${Array.from({ length: 5 }, (_, i) => `<button type="button" data-score="${i + 1}" aria-pressed="${v.score === i + 1}" ${s.open || manual ? "" : "disabled"}>${i + 1}</button>`).join("")}
+          </div>
+          <div class="scale"><span>Sämst</span><span>Bäst</span></div>
+          <p class="hint cnt">${cnt(it, s)}</p>
+          <label for="n${it.id}">Anteckning</label>
+          <textarea id="n${it.id}" rows="1" maxlength="300" placeholder="Doft, smak, sötma" ${s.open || manual ? "" : "disabled"}>${esc(v.note || "")}</textarea>
+        </section>`;
+      }).join("") +
+      (manual ? `<a class="btn gold" style="width:100%" href="/${code}/admin">Klar</a>`
+        : `<p class="progress">Betygen sparas direkt. Du kan ändra tills röstningen stängs.</p>`);
+    progress();
+    enter("cards");
+    app.querySelectorAll("section[data-item]").forEach((sec) => sec.classList.toggle("done", !!sec.querySelector('[aria-pressed="true"]')));
+    app.querySelector("#rename").onclick = () => { renaming = true; playJoin(s); };
+    app.querySelectorAll("section[data-item]").forEach((sec) => {
+      const id = Number(sec.dataset.item);
+      const mark = sec.querySelector(".saved");
+      const save = async () => {
+        timers[id] = 0;
+        unsaved.add(id);
+        const pressed = sec.querySelector('[aria-pressed="true"]');
+        mark.className = "saved"; mark.textContent = "Sparar";
+        try {
+          await api(`/api/t/${code}/vote`, { pid, item: id, score: pressed ? Number(pressed.dataset.score) : null, note: sec.querySelector("textarea").value });
+          mark.textContent = "Sparat";
+          unsaved.delete(id);
+          tick();
+        } catch (err) { mark.className = "saved bad"; mark.textContent = err.message; }
+      };
+      sec.querySelector(".scores").onclick = (e) => {
+        const b = e.target.closest("[data-score]");
+        if (!b || b.disabled) return;
+        const was = b.getAttribute("aria-pressed") === "true";
+        sec.querySelectorAll("[data-score]").forEach((x) => x.setAttribute("aria-pressed", "false"));
+        if (!was) b.setAttribute("aria-pressed", "true");
+        progress(); save();
+        try {
+          sec.classList.toggle("done", !was);
+          if (!was) {
+            b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+            burst(b);
+            const total = app.querySelectorAll("section[data-item]").length;
+            const done = app.querySelectorAll("section[data-item].done").length;
+            if (done === total && !allDone) setTimeout(() => shower(50), 250);
+            allDone = done === total;
+          } else allDone = false;
+        } catch {}
+      };
+      const ta = sec.querySelector("textarea");
+      ta.oninput = () => { unsaved.add(id); clearTimeout(timers[id]); mark.textContent = ""; timers[id] = setTimeout(save, 700); };
+      ta.onblur = () => { if (timers[id]) { clearTimeout(timers[id]); save(); } };
+    });
+  }
+
+  let allDone = true;
+  function progress() {
+    const el = app.querySelector("#prog");
+    if (!el) return;
+    const total = app.querySelectorAll("section[data-item]").length;
+    const done = app.querySelectorAll('section[data-item] [aria-pressed="true"]').length;
+    el.textContent = `${done} av ${total} betygsatta`;
+    if (done < total) allDone = false;
+  }
+
+  function playResults(s) {
+    const sig = JSON.stringify(s);
+    if (drawnKey === "results" && sig === lastSig) return;
+    lastSig = sig;
+    if (drawnKey !== "results") { shower(80); say("Resultatet visas."); }
+    drawnKey = "results";
+    setTimeout(() => enter("results"), 0);
+    app.innerHTML = head(s.name, "Resultat") + `<div class="card">${results(s.items, true)}</div>` +
+      `<div class="card"><h2>Allas betyg</h2><div class="scroll" style="margin-top:8px" tabindex="0" role="region" aria-label="Allas betyg">${table(s, false)}</div></div>`;
+  }
+
+  // ---------- Admin ----------
+  // A phone photo is several megabytes: scale it down in the browser before it is sent.
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * k);
+        c.height = Math.round(img.naturalHeight * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error("Bilden gick inte att läsa."))), "image/jpeg", 0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Bilden gick inte att läsa.")); };
+      img.src = url;
+    });
+  }
+
+  function nameRow(it) {
+    return `<div class="itemrow" style="grid-template-columns:1fr 1fr 52px 52px" data-id="${it.id}">
+      <input name="label" value="${esc(it.label)}" aria-label="Visas som" maxlength="40" required>
+      <input name="secret" value="${esc(it.secret)}" placeholder="Riktigt namn" aria-label="Riktigt namn" maxlength="60">
+      ${it.id ? `<label class="pic">${it.photo ? `<img src="/api/t/${code}/img?item=${it.id}&v=${it.photo}&token=${encodeURIComponent(token)}" alt="">` : "Bild"}<input type="file" accept="image/*" aria-label="Bild på ${esc(it.label)}"></label>` : `<span></span>`}
+      <button type="button" class="ghost" data-del aria-label="Ta bort">×</button></div>`;
+  }
+
+  function admin(s) {
+    document.title = s.name + " (admin)";
+    if (!s.admin) {
+      app.innerHTML = head(s.name) + `<div class="card"><p>Öppna adminlänken du fick när provningen skapades.</p></div>`;
+      return;
+    }
+    const link = `${location.origin}/${code}`;
+    if (drawnKey !== "admin") {
+      drawnKey = "admin";
+      app.classList.add("wide");
+      setTimeout(() => enter("admin"), 0);
+      app.innerHTML = head(s.name, "Admin") + `
+        <div class="screen">
+          <div>
+            <div class="card">
+              <img class="qr" src="/qr/${code}.svg" alt="QR-kod till provningen">
+              <div class="code">${code}</div>
+              <div class="url">${esc(link.replace(/^https?:\/\//, ""))}</div>
+              <div class="row" style="margin-top:12px;justify-content:center">
+                <a class="btn ghost small" href="/${code}/skarm" target="_blank" rel="noopener">Öppna storskärm<span class="sr"> (öppnas i ny flik)</span></a>
+                <a class="btn ghost small" href="/${code}" target="_blank" rel="noopener">Rösta själv<span class="sr"> (öppnas i ny flik)</span></a>
+                <button class="ghost small" id="manual">Mata in betyg åt någon</button>
+              </div>
+            </div>
+            <div class="card">
+              <a class="btn gold" style="width:100%;margin-bottom:6px" href="/${code}/final">Starta prisutdelningen</a>
+              <label class="check" style="margin:0 0 14px"><input type="checkbox" id="showitems"> Visa namn och bild under röstningen</label>
+              <p class="hint" style="margin:0 0 12px">Stega igenom resultatet på storskärmen, sista plats först. Deltagarna ser inget förrän du visar det.</p>
+              <div class="row">
+                <button id="reveal" class="ghost"></button>
+                <button id="open" class="ghost"></button>
+                <a class="btn ghost" id="csv" href="/api/t/${code}/csv?token=${encodeURIComponent(token)}">Ladda ner protokoll</a>
+              </div>
+              <label for="alink">Adminlänk</label>
+              <div class="row"><input id="alink" readonly style="flex:1;min-width:0;font-size:14px"><button type="button" class="ghost small" id="acopy">Kopiera</button></div>
+              <p class="hint">Spara länken. Den öppnar adminsidan igen om du stänger webbläsaren.</p>
+            </div>
+            <form class="card" id="names">
+              <h2>Glöggernas namn</h2>
+              <div style="margin-top:10px" id="nrows">${s.items.map(nameRow).join("")}</div>
+              <p class="hint">Första fältet är namnet deltagarna ser. Riktigt namn och bild visas först när du visar resultatet. En glögg du tar bort förlorar sina betyg.</p>
+              <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="nadd">Lägg till glögg</button><button class="small">Spara</button><span class="saved" id="nsaved" aria-live="polite"></span></div>
+            </form>
+          </div>
+          <div>
+            <div class="card"><h2 id="rh"></h2><div id="res"></div></div>
+            <div class="card">
+              <h2>Deltagarlänkar</h2>
+              <p class="hint">För den som har stängt sidan. Länken öppnar deltagarens egna betyg igen.</p>
+              <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="lshow">Visa deltagarnas namn</button></div>
+              <div id="links" hidden></div>
+            </div>
+            <div class="card" id="tc"><h2>Deltagarnas betyg</h2><div class="scroll" id="tab" tabindex="0" role="region" aria-label="Deltagarnas betyg"></div></div>
+          </div>
+        </div>`;
+      const alink = `${location.origin}/${code}/admin#${token}`;
+      history.replaceState(null, "", alink);
+      app.querySelector("#alink").value = alink;
+      app.querySelector("#alink").onfocus = (e) => e.target.select();
+      app.querySelector("#acopy").onclick = async (e) => {
+        try { await navigator.clipboard.writeText(alink); e.target.textContent = "Kopierad"; }
+        catch { app.querySelector("#alink").focus(); }
+      };
+      app.querySelector("#names").onsubmit = async (e) => {
+        e.preventDefault();
+        const mark = app.querySelector("#nsaved");
+        const items = [...e.target.querySelectorAll("[data-id]")].map((r) => ({ id: Number(r.dataset.id), label: r.querySelector("[name=label]").value, secret: r.querySelector("[name=secret]").value }));
+        try {
+          const out = await api(`/api/t/${code}/admin`, { items });
+          app.querySelector("#nrows").innerHTML = out.items.map(nameRow).join("");
+          namesDirty = false;
+          admin(out); mark.className = "saved"; mark.textContent = "Sparat";
+        }
+        catch (err) { mark.className = "saved bad"; mark.textContent = err.message; }
+      };
+      app.querySelector("#nrows").onchange = async (e) => {
+        if (e.target.type !== "file" || !e.target.files[0]) return;
+        const row = e.target.closest("[data-id]");
+        const pic = e.target.closest(".pic");
+        const mark = app.querySelector("#nsaved");
+        mark.className = "saved"; mark.textContent = "Laddar upp bild";
+        try {
+          const blob = await shrink(e.target.files[0]);
+          const res = await fetch(`/api/t/${code}/photo?item=${row.dataset.id}`, { method: "POST", headers: { "x-admin": token, "content-type": "image/jpeg" }, body: blob });
+          const out = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(out.error || "Bilden gick inte att spara.");
+          const it = out.items.find((x) => String(x.id) === row.dataset.id);
+          pic.querySelectorAll("img").forEach((x) => x.remove());
+          [...pic.childNodes].forEach((n) => { if (n.nodeType === 3) n.remove(); });
+          pic.insertAdjacentHTML("afterbegin", `<img src="/api/t/${code}/img?item=${it.id}&v=${it.photo}&token=${encodeURIComponent(token)}" alt="">`);
+          mark.textContent = "Bilden är sparad";
+          admin(out);
+        } catch (err) { mark.className = "saved bad"; mark.textContent = err.message || "Bilden gick inte att spara."; }
+        e.target.value = "";
+      };
+      app.querySelector("#lshow").onclick = (e) => {
+        const box = app.querySelector("#links");
+        box.hidden = !box.hidden;
+        e.target.textContent = box.hidden ? "Visa deltagarnas namn" : "Dölj deltagarnas namn";
+      };
+      app.querySelector("#links").onclick = async (e) => {
+        const row = e.target.closest("[data-pid]");
+        if (!row) return;
+        const link = `${location.origin}/${code}?p=${row.dataset.pid}`;
+        if (e.target.closest("[data-copy]")) {
+          try { await navigator.clipboard.writeText(link); e.target.textContent = "Kopierad"; } catch { e.target.textContent = "Gick inte"; }
+        }
+        if (e.target.closest("[data-qr]")) {
+          const open = row.querySelector(".lqr");
+          if (open) open.remove();
+          else row.insertAdjacentHTML("beforeend", `<div class="lqr" style="flex-basis:100%"><img class="qr" style="max-width:240px" src="/qr/${code}.svg?p=${encodeURIComponent(row.dataset.pid)}" alt="QR-kod till deltagarens länk"></div>`);
+        }
+      };
+      app.querySelector("#names").addEventListener("input", (e) => { if (e.target.type !== "file") namesDirty = true; });
+      app.querySelector("#nadd").onclick = () => {
+        namesDirty = true;
+        const rows = app.querySelector("#nrows");
+        if (rows.children.length >= 12) return;
+        rows.insertAdjacentHTML("beforeend", nameRow({ id: 0, label: `Glögg ${rows.children.length + 1}`, secret: "" }));
+        app.querySelector("#nsaved").textContent = "";
+      };
+      app.querySelector("#nrows").onclick = (e) => {
+        const b = e.target.closest("[data-del]");
+        if (!b || app.querySelector("#nrows").children.length <= 1) return;
+        if (b.dataset.sure || b.closest("[data-id]").dataset.id === "0") { b.closest("[data-id]").remove(); namesDirty = true; app.querySelector("#nsaved").textContent = "Inte sparat"; }
+        else { b.dataset.sure = "1"; b.textContent = "Ta bort?"; b.style.fontSize = "12px"; }
+      };
+      app.querySelector("#manual").onclick = () => {
+        const id = "m-" + (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+        location.href = `/${code}?p=${id}`;
+      };
+      app.querySelector("#showitems").onchange = async (e) => admin(await api(`/api/t/${code}/admin`, { showItems: e.target.checked }));
+      app.querySelector("#reveal").onclick = async () => admin(await api(`/api/t/${code}/admin`, { revealed: !last.revealed }));
+      app.querySelector("#open").onclick = async () => admin(await api(`/api/t/${code}/admin`, { open: !last.open }));
+      app.querySelector("#tab").onclick = async (e) => {
+        const b = e.target.closest("[data-rm]");
+        if (!b) return;
+        if (b.dataset.sure) admin(await api(`/api/t/${code}/admin`, { remove: b.dataset.rm }));
+        else { b.dataset.sure = "1"; b.textContent = "Ta bort?"; }
+      };
+    }
+    last = s;
+    app.querySelector("#showitems").checked = !!s.showItems;
+    app.querySelector("#reveal").textContent = s.revealed ? "Dölj resultatet" : "Visa resultatet för alla";
+    app.querySelector("#open").textContent = s.open ? "Stäng röstningen" : "Öppna röstningen";
+    app.querySelector("#rh").textContent = s.revealed ? "Resultat" : `${s.people} deltagare`;
+    const rsig = JSON.stringify([s.revealed, s.people, s.items]);
+    if (app.querySelector("#res").dataset.sig !== rsig) {
+      app.querySelector("#res").dataset.sig = rsig;
+      app.querySelector("#res").innerHTML = s.revealed ? results(s.items, true)
+        : counts(s) + `<p class="hint" style="margin-top:12px">Betyg och namn visas när du visar resultatet.</p>`;
+    }
+    const lbox = app.querySelector("#links");
+    const lkey = (s.links || []).map((p) => p.pid + p.name).join("|");
+    if (lbox.dataset.key !== lkey) {
+      const openQr = [...lbox.querySelectorAll(".lqr")].map((x) => x.closest("[data-pid]").dataset.pid);
+      lbox.dataset.key = lkey;
+      lbox.innerHTML = (s.links || []).length ? s.links.map((p) => `<div class="row" data-pid="${esc(p.pid)}" style="padding:8px 0;border-top:1px solid var(--line)">
+        <b style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(p.name)}</b>
+        <button type="button" class="ghost small" data-qr>Visa QR</button>
+        <button type="button" class="ghost small" data-copy>Kopiera länk</button>
+        ${openQr.includes(p.pid) ? `<div class="lqr" style="flex-basis:100%"><img class="qr" style="max-width:240px" src="/qr/${code}.svg?p=${encodeURIComponent(p.pid)}" alt="QR-kod till deltagarens länk"></div>` : ""}</div>`).join("")
+        : `<p class="hint">Ingen har gått med än.</p>`;
+    }
+    const tab = app.querySelector("#tab");
+    app.querySelector("#tc").hidden = !s.revealed;
+    if (!s.revealed) { tab.innerHTML = ""; tab.dataset.sig = ""; }
+    else if (!tab.querySelector("[data-sure]") && tab.dataset.sig !== JSON.stringify([s.table, s.items.map((it) => it.label)])) {
+      tab.dataset.sig = JSON.stringify([s.table, s.items.map((it) => it.label)]);
+      tab.innerHTML = table(s, true);
+    }
+  }
+  let last = null;
+
+  // ---------- Big screen ----------
+  function screen(s) {
+    document.title = s.name;
+    const sig = JSON.stringify(s);
+    if (sig === lastSig) return;
+    lastSig = sig;
+    app.classList.add("wide");
+    if (s.revealed && entered !== "screen-results") shower(120);
+    setTimeout(() => enter(s.revealed ? "screen-results" : "screen"), 0);
+    const link = `${location.host}/${code}`;
+    app.innerHTML = head(s.name, s.revealed ? "Resultat" : s.open ? "Skanna koden och betygsätt." : "Röstningen är stängd.") + `
+      <div class="screen">
+        <div class="card">
+          <img class="qr" src="/qr/${code}.svg" alt="QR-kod till provningen">
+          <div class="code">${code}</div>
+          <div class="url">${esc(link)}</div>
+        </div>
+        <div class="card">
+          ${s.revealed ? results(s.items, false) : `<h2>${s.people} deltagare</h2>` + counts(s)}
+        </div>
+      </div>
+      ${s.revealed ? `<div class="card" style="margin-top:6px"><div class="scroll" tabindex="0" role="region" aria-label="Allas betyg">${table(s, false)}</div></div>` : ""}`;
+  }
+
+
+  // ---------- Finale ----------
+  // The admin steps through the result on the big screen, last place first.
+  const verdicts = [
+    [1.5, ["Det här var inte glögg. Det var ett straff.", "Någon borde be om ursäkt.", "Kryddad besvikelse."]],
+    [2.2, ["Gör sig bäst i vasken.", "Varm saft med ambitioner.", "Tack, men nej tack."]],
+    [2.8, ["Drickbar. Om man fryser.", "Den försökte i alla fall.", "Glögg på pappret."]],
+    [3.3, ["Helt okej. Som en tisdag.", "Ingen blev arg, ingen blev glad.", "Lagom. Väldigt lagom."]],
+    [3.8, ["Nu börjar det likna jul.", "Den här får följa med hem.", "Stabil. Pålitlig. Varm."]],
+    [4.4, ["Tomten nickar gillande.", "En till kopp, tack.", "Här luktar det pall."]],
+    [9, ["Flytande julafton.", "Ställ undan de andra flaskorna.", "Så här smakar december."]],
+  ];
+  const placeTags = (place, n) =>
+    place === 1 ? "Årets glögg" : place === 2 ? "Silver. Så nära." : place === 3 ? "Brons. Sista pallplatsen."
+    : place === n ? "Jumboplatsen. Någon måste ta den." : place === n - 1 ? "Näst sist. Räddad av klockan." : place === 4 ? "Fyra. Precis utanför pallen." : "Mitt i klungan.";
+  let F = null;
+
+  function finalePrep(s) {
+    const ranked = s.items.filter((it) => it.avg !== null).sort((a, b) => b.avg - a.avg);
+    const n = ranked.length;
+    const steps = [{ k: "title" }];
+    for (let i = n - 1; i >= 0; i--) steps.push({ k: "tease", i }, { k: "show", i });
+    // Who was kind, who was strict, which glogg split the room.
+    const judges = (s.table || []).map((p) => {
+      const sc = p.scores.filter((x) => x !== null);
+      return { name: p.name, n: sc.length, avg: sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null };
+    }).filter((j) => j.n >= Math.max(1, Math.ceil(n / 2)));
+    const spread = (it) => { const m = it.avg; return Math.sqrt(it.scores.reduce((a, x) => a + (x - m) * (x - m), 0) / it.scores.length); };
+    const awards = [];
+    if (judges.length >= 2) {
+      const kind = [...judges].sort((a, b) => b.avg - a.avg)[0];
+      const strict = [...judges].sort((a, b) => a.avg - b.avg)[0];
+      if (kind.avg - strict.avg > 0.01) {
+        awards.push({ t: "Kvällens snällaste domare", w: kind.name, d: `Snittbetyg ${fmt(kind.avg)}. Gillar allt som är varmt.` });
+        awards.push({ t: "Kvällens strängaste domare", w: strict.name, d: `Snittbetyg ${fmt(strict.avg)}. Svårflörtad.` });
+      }
+      const multi = ranked.filter((it) => it.scores.length >= 2);
+      if (multi.length >= 2) {
+        const split = [...multi].sort((a, b) => spread(b) - spread(a))[0];
+        const agreed = [...multi].sort((a, b) => spread(a) - spread(b))[0];
+        if (spread(split) > 0.01) awards.push({ t: "Mest omstridd", w: split.label, d: `Betyg från ${Math.min(...split.scores)} till ${Math.max(...split.scores)}. Här gick åsikterna isär.` });
+        if (agreed !== split) awards.push({ t: "Mest överens", w: agreed.label, d: `Nästan alla sa ${Math.round(agreed.avg)}.` });
+      }
+    }
+    if (awards.length) steps.push({ k: "awards" });
+    steps.push({ k: "podium" });
+    F = { s, ranked, n, steps, awards, at: 0, pick: {} };
+  }
+
+  function finaleDraw() {
+    const { s, ranked, n, steps, awards } = F;
+    const st = steps[F.at];
+    const it = st.i !== undefined ? ranked[st.i] : null;
+    const place = it ? st.i + 1 : 0;
+    const img = (x) => `/api/t/${code}/img?item=${x.id}&v=${x.photo}&token=${encodeURIComponent(token)}`;
+    let html = "", cls = "";
+    if (st.k === "title") {
+      const votes = s.items.reduce((a, x) => a + x.votes, 0);
+      html = `<div class="eyebrow">Glöggprovning</div><h1 style="animation:slam .8s var(--ease) both">${esc(s.name)}</h1>
+        <p class="lead" style="animation:rise .5s var(--ease) .7s both">${s.people} domare. ${n} glögg. ${votes} betyg.</p>
+        <p class="lead" style="animation:rise .5s var(--ease) 1.2s both">Vi börjar längst ner.</p>
+        <p class="fcredit">Gjord av <a href="https://gelopard.com/" target="_blank" rel="noopener">Gelopard<span class="sr"> (öppnas i ny flik)</span></a>. <span lang="en">Tailoring toys and tools.</span></p>`;
+    } else if (st.k === "tease") {
+      html = `<h1 class="sr">Plats ${place}</h1><div class="eyebrow" aria-hidden="true">Plats</div><div class="fplace ${place === 1 ? "win" : ""}">${place}</div>
+        <div class="ftag">${esc(placeTags(place, n))}</div><div class="dots"><i></i><i></i><i></i></div>`;
+      if (place === n && n > 3) cls = "shake";
+    } else if (st.k === "show") {
+      const tier = verdicts.find((v) => it.avg < v[0]) || verdicts[verdicts.length - 1];
+      if (F.pick[it.id] === undefined) {
+        const taken = Object.values(F.pick);
+        const free = tier[1].filter((v) => !taken.includes(v));
+        const pool = free.length ? free : tier[1];
+        F.pick[it.id] = pool[Math.floor(Math.random() * pool.length)];
+      }
+      const verdict = F.pick[it.id];
+      const dist = [1, 2, 3, 4, 5].map((v) => it.scores.filter((x) => x === v).length);
+      const top = Math.max(1, ...dist);
+      const idx = s.items.findIndex((x) => x.id === it.id);
+      const givers = (s.table || []).map((p) => ({ name: p.name, v: p.scores[idx] })).filter((g) => g.v !== null && g.v !== undefined);
+      const hi = Math.max(...it.scores), lo = Math.min(...it.scores);
+      const names = (v) => { const l = givers.filter((g) => g.v === v).map((g) => g.name); return l.length > 3 ? `${l.slice(0, 3).join(", ")} med flera` : l.join(", "); };
+      const quotes = (it.notes || []).slice(0, 4);
+      const low = it.avg < 2.5, win = place === 1;
+      html = `<h1 class="sr">Plats ${place}: ${esc(it.secret || it.label)}</h1>${win ? `<div class="crown" aria-hidden="true">\u265b</div>` : ""}
+        <div class="fcard ${win ? "win" : low ? "low" : ""}">
+          ${it.photo ? `<img class="bottle" src="${img(it)}" alt="Flaskan för ${esc(it.secret || it.label)}">` : ""}
+          <div class="body">
+            <span class="fbadge">${win ? "Årets glögg" : `Plats ${place}`}</span>
+            <div class="fname">${esc(it.secret || it.label)}</div>
+            ${it.secret ? `<div class="fsecret">Ni kände den som ${esc(it.label)}</div>` : ""}
+            <div class="fscore"><b data-count="${it.avg}">0,0</b><span>av 5, ${it.votes} betyg</span></div>
+            <div class="fdist" role="img" aria-label="Antal betyg per poäng: ${dist.map((c, v) => `${v + 1}: ${c}`).join(", ")}">${dist.map((c, v) => `<div>${c || ""}<i style="height:${(c / top) * 72}%"></i>${v + 1}</div>`).join("")}</div>
+            <div class="fverdict">${esc(verdict)}</div>
+            <div class="ffacts">${hi !== lo ? `Högst: ${esc(names(hi))} (${hi}). Lägst: ${esc(names(lo))} (${lo}).` : `Alla gav ${hi}.`}</div>
+            ${quotes.length ? `<div class="fquotes">${quotes.map((q, k) => `<div class="fquote" style="animation-delay:${2.7 + k * 0.5}s"><q>${esc(q.note)}</q><span>${esc(q.name)}</span></div>`).join("")}</div>` : ""}
+          </div>
+        </div>`;
+      if (low) cls = "shake";
+    } else if (st.k === "awards") {
+      html = `<div class="eyebrow">Och så domarna</div><h1 style="font-size:clamp(28px,6vmin,64px)">Kvällens specialpriser</h1>
+        <div class="awards">${awards.map((a) => `<div class="award"><div class="t">${esc(a.t)}</div><div class="w">${esc(a.w)}</div><div class="d">${esc(a.d)}</div></div>`).join("")}</div>`;
+    } else {
+      const col = (i, c) => ranked[i] ? `<div class="col ${c}"><div class="who">${esc(ranked[i].secret || ranked[i].label)}<small>${fmt(ranked[i].avg)}</small></div><div class="block">${i + 1}</div></div>` : "";
+      html = `<div class="eyebrow">${esc(s.name)}</div><h1 style="font-size:clamp(28px,6vmin,64px)">Pallen</h1>
+        <div class="podium">${col(1, "p2")}${col(0, "p1")}${col(2, "p3")}</div>
+        ${n > 3 ? `<div class="rest">${ranked.slice(3).map((x, i) => `${i + 4}. ${esc(x.secret || x.label)} ${fmt(x.avg)}`).join(" &nbsp; ")}</div>` : ""}
+        <p class="fcredit">Gjord av <a href="https://gelopard.com/" target="_blank" rel="noopener">Gelopard<span class="sr"> (öppnas i ny flik)</span></a>. <span lang="en">Tailoring toys and tools.</span></p>`;
+    }
+    const last = F.at === steps.length - 1;
+    const held = (document.activeElement || {}).id || "";
+    app.innerHTML = `<div class="stage ${cls}" id="stage">${html}</div>
+      <div class="fnav">
+        <button type="button" class="small" id="fprev" ${F.at ? "" : "disabled"}>Tillbaka</button>
+        <span>${F.at + 1} av ${steps.length} &nbsp;·&nbsp; <a class="by" href="https://gelopard.com/" target="_blank" rel="noopener">Gelopard<span class="sr"> (öppnas i ny flik)</span></a></span>
+        ${last ? (F.s.revealed ? `<a class="btn small" href="/${code}/admin">Öppna adminsidan</a>` : `<button type="button" class="small gold" id="fpub">Visa resultatet för alla</button>`)
+          : `<button type="button" class="small gold" id="fnext">Nästa</button>`}
+      </div>`;
+    if (/^f(prev|next|pub)$/.test(held)) { const b = app.querySelector("#" + held + ":not([disabled])") || app.querySelector("#fnext, #fpub"); if (b) b.focus(); }
+    say(st.k === "title" ? `${s.name}. Prisutdelning.` : st.k === "tease" ? `Plats ${place}. ${placeTags(place, n)}`
+      : st.k === "show" ? `Plats ${place}: ${it.secret || it.label}. Snitt ${fmt(it.avg)} av 5. ${app.querySelector(".fverdict").textContent}`
+      : st.k === "awards" ? `Specialpriser. ${awards.map((a) => `${a.t}: ${a.w}`).join(". ")}` : `Pallen. ${ranked.slice(0, 3).map((x, i) => `${i + 1}: ${x.secret || x.label}`).join(". ")}`);
+    // effects
+    try {
+      const num = app.querySelector("[data-count]");
+      if (num) {
+        const to = Number(num.dataset.count);
+        if (still) num.textContent = fmt(to);
+        else {
+          const t0 = performance.now() + 700, dur = 1500;
+          const frame = (t) => {
+            if (!num.isConnected) return;
+            const k = Math.min(1, Math.max(0, (t - t0) / dur));
+            num.textContent = fmt(to * (1 - Math.pow(1 - k, 3)));
+            if (k < 1) requestAnimationFrame(frame);
+          };
+          requestAnimationFrame(frame);
+        }
+      }
+      clearTimeout(F.fxT); clearInterval(F.fxI);
+      if (st.k === "show") {
+        const at = F.at;
+        if (place === 1) {
+          F.fxT = setTimeout(() => { if (F.at === at) shower(160); }, 900);
+          F.fxI = setInterval(() => { if (F.at === at) shower(60); else clearInterval(F.fxI); }, 3200);
+        } else if (place <= 3) F.fxT = setTimeout(() => { if (F.at === at) shower(place === 2 ? 90 : 60); }, 1200);
+        else if (it.avg >= 4) F.fxT = setTimeout(() => { if (F.at === at) shower(30); }, 1500);
+      }
+      if (st.k === "podium") F.fxT = setTimeout(() => shower(140), 2000);
+    } catch {}
+    const go = (d) => { const to = Math.min(steps.length - 1, Math.max(0, F.at + d)); if (to !== F.at) { F.at = to; finaleDraw(); } };
+    F.go = go;
+    app.querySelector("#stage").onclick = (e) => { if (!e.target.closest("a")) go(1); };
+    app.querySelector("#fprev").onclick = () => go(-1);
+    if (app.querySelector("#fnext")) app.querySelector("#fnext").onclick = () => go(1);
+    if (app.querySelector("#fpub")) app.querySelector("#fpub").onclick = async (e) => {
+      e.target.disabled = true;
+      try { await api(`/api/t/${code}/admin`, { revealed: true }); F.s.revealed = true; shower(120); finaleDraw(); }
+      catch (err) { e.target.disabled = false; e.target.textContent = err.message; }
+    };
+  }
+
+  async function finale() {
+    app.className = "final";
+    document.getElementById("credit").hidden = true;
+    try {
+      const s = await api(`/api/t/${code}/state?full=1`);
+      document.title = s.name;
+      if (!s.admin) { app.className = ""; app.innerHTML = head(s.name) + `<div class="card"><p>Öppna adminlänken du fick när provningen skapades.</p></div>`; return; }
+      finalePrep(s);
+      if (!F.n) { app.className = ""; app.innerHTML = head(s.name) + `<div class="card"><p>Ingen glögg har fått betyg än.</p><a class="btn" href="/${code}/admin">Öppna adminsidan</a></div>`; return; }
+      finaleDraw();
+      document.addEventListener("keydown", (e) => {
+        if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); F.go(1); }
+        if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); F.go(-1); }
+      });
+    } catch (err) {
+      app.className = "";
+      app.innerHTML = head("Glöggprovning") + `<div class="card"><p>${esc(err.message)}</p></div>`;
+    }
+  }
+
+  // ---------- Loop ----------
+  function render(s) {
+    if (mode === "admin") return admin(s);
+    if (mode === "screen") return screen(s);
+    document.title = s.name;
+    if (s.revealed && !manual) return playResults(s);
+    if (!s.me || renaming) { if (drawnKey !== "join") playJoin(s); return; }
+    playCards(s);
+  }
+
+  let build = null;
+  let namesDirty = false;
+  async function tick() {
+    try {
+      const s = await api(`/api/t/${code}/state?p=${encodeURIComponent(pid)}`);
+      // A new version is out: fetch it, unless someone is typing. Scores are already saved.
+      if (s.build) {
+        const typing = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "");
+        const pending = Object.values(timers).some(Boolean) || unsaved.size > 0;
+        if (build === null) build = s.build;
+        else if (s.build !== build && !typing && !pending && !renaming && !namesDirty) { location.reload(); return; }
+        // The admin has unsaved names: say so instead of throwing them away.
+        else if (s.build !== build && mode === "admin" && !document.getElementById("newver")) {
+          app.insertAdjacentHTML("afterbegin", `<div class="banner" id="newver" role="status">Det finns en ny version. Spara namnen, sedan laddas sidan om. <button type="button" class="small" style="margin-left:8px" onclick="location.reload()">Ladda om nu</button></div>`);
+        }
+      }
+      render(s);
+    } catch (err) {
+      if (!drawnKey) app.innerHTML = head("Glöggprovning") + `<div class="card"><p>${esc(err.message)}</p><a class="btn" href="/">Till startsidan</a></div>`;
+    }
+  }
+
+  if (mode === "home") home();
+  else if (mode === "final") finale();
+  else {
+    tick();
+    setInterval(() => { if (!document.hidden) tick(); }, mode === "play" ? 5000 : 3000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  }
+})();
+</script>
+</body>
+</html>

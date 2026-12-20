@@ -1,0 +1,24 @@
+{
+  "name": "glogg",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A scoring sheet for a glogg tasting: guests join with a QR code, score blind, and the host reveals the result.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --var BUILD:$(date +%s)",
+    "test": "node test/e2e.cjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.4.4"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.65.1",
+    "wrangler": "^4.152.0"
+  },
+  "license": "MIT"
+}
