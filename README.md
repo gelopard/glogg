@@ -26,7 +26,7 @@ It was built in one evening for one party, and then kept.
 - **For the host:** rename, add and remove glöggs afterwards, add a photo of
   each bottle, enter scores for a guest without a phone, hand a guest their
   link back if they closed the page, close the voting, download the record
-  as CSV.
+  as CSV, delete the tasting.
 - **For guests:** no account and no app. Pick any name, change it later,
   change a score until the voting closes.
 
@@ -65,6 +65,18 @@ npm run deploy   # to your workers.dev address
 
 For a domain of your own, add `routes` to `wrangler.jsonc`.
 
+Set these `vars` in `wrangler.jsonc` before you invite anyone:
+
+| Variable | What |
+|---|---|
+| `OPERATOR` | Who runs your copy. Named as the controller on the privacy page (`/integritet`) and in the terms (`/villkor`). |
+| `CONTACT` | An email address for questions about stored data. |
+| `RETAIN_DAYS` | How long a tasting is kept after its last change. Default 90. |
+| `SOURCE` | Where the source code is, linked from the terms. |
+
+The privacy page and the terms are written for Swedish law. Read them before
+you put your name on them.
+
 ## Tests
 
 ```sh
@@ -88,8 +100,9 @@ update by themselves do not meet every AAA criterion.
 ## Good to know
 
 - Anyone who finds a deployment can create a tasting. There is no rate limit.
-- A tasting is kept until its Durable Object is deleted. Names, scores, notes
-  and photos are stored in it and nowhere else.
+- Names, scores, notes and photos are stored in the tasting's Durable Object
+  and nowhere else. The host can delete a tasting, and it is deleted by
+  itself 90 days after its last change.
 - There is no telemetry and no third party request.
 
 ## License

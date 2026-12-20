@@ -7,7 +7,9 @@
   "compatibility_date": "2026-11-26",
   "observability": { "enabled": true },
   // `npm run deploy` sets this to the time: an open page reloads itself when it changes.
-  "vars": { "BUILD": "dev" },
+  // OPERATOR and CONTACT name who runs this copy, on the privacy and terms pages.
+  // RETAIN_DAYS is how long a tasting is kept after its last change.
+  "vars": { "BUILD": "dev", "OPERATOR": "", "CONTACT": "", "SOURCE": "https://github.com/gelopard/glogg", "RETAIN_DAYS": "90" },
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "durable_objects": { "bindings": [{ "name": "TASTING", "class_name": "Tasting" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tasting"] }]

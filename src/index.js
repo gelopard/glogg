@@ -25,6 +25,10 @@ export class Tasting extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.schema();
+  }
+
+  schema() {
     this.sql.exec(`
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, label TEXT NOT NULL, secret TEXT NOT NULL);
@@ -35,6 +39,23 @@ export class Tasting extends DurableObject {
       );
       CREATE TABLE IF NOT EXISTS photos (item INTEGER PRIMARY KEY, data BLOB NOT NULL, v INTEGER NOT NULL);
     `);
+  }
+
+  // How long a tasting is kept after its last change, in milliseconds.
+  keep() {
+    const days = Number(this.env.RETAIN_DAYS);
+    return (days > 0 ? days : 90) * 86400000;
+  }
+
+  async forget() {
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+    this.schema();
+  }
+
+  // Nobody came back to it: the tasting and everything in it goes.
+  async alarm() {
+    await this.forget();
   }
 
   meta(k) {
@@ -61,12 +82,24 @@ export class Tasting extends DurableObject {
       body.items.forEach((it, i) => {
         this.sql.exec("INSERT INTO items (id, label, secret) VALUES (?, ?, ?)", i + 1, it.label, it.secret);
       });
+      await this.ctx.storage.setAlarm(Date.now() + this.keep());
       return json({ token });
     }
 
     if (this.meta("name") === null) return json({ error: "Provningen finns inte." }, 404);
 
     const isAdmin = (request.headers.get("x-admin") || url.searchParams.get("token") || "") === this.meta("token");
+
+    // Every change pushes the day it is forgotten forward. A tasting from before this rule gets its day now.
+    if (request.method !== "GET" || (await this.ctx.storage.getAlarm()) === null) {
+      await this.ctx.storage.setAlarm(Date.now() + this.keep());
+    }
+
+    if (action === "/admin" && body.destroy === true) {
+      if (!isAdmin) return json({ error: "Fel adminlänk." }, 403);
+      await this.forget();
+      return json({ ok: true });
+    }
     const open = this.meta("open") === "1";
     const revealed = this.meta("revealed") === "1";
 
@@ -315,6 +348,11 @@ export default {
       return new Response(qrSvg(target), {
         headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" },
       });
+    }
+
+    if (path === "/api/info") {
+      const days = Number(env.RETAIN_DAYS);
+      return json({ operator: env.OPERATOR || "", contact: env.CONTACT || "", source: env.SOURCE || "", days: days > 0 ? days : 90 });
     }
 
     if (path.startsWith("/api/")) return json({ error: "not found" }, 404);

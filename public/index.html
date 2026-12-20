@@ -237,6 +237,15 @@ button.small, a.btn.small, .fnav button, .fnav a.btn { min-height: 44px; }
 .fnav .by { display: inline-block; padding: 12px 6px; }
 .fnav { font-size: 15px; color: #e9d5c9; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#credit nav { margin-top: 2px; }
+#credit nav a { display: inline-block; padding: 12px 10px; min-width: 44px; font-weight: 600; }
+.prose h2 { font-size: 19px; margin: 22px 0 6px; }
+.prose h2:first-child { margin-top: 0; }
+.prose p, .prose ul { margin: 0 0 10px; }
+.prose ul { padding-left: 20px; }
+.prose li { margin-bottom: 6px; }
+.prose a { color: var(--wine); font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; }
+button.danger { background: transparent; color: var(--err); border: 1.5px solid var(--err); }
 #credit button { display: block; margin: 10px auto 0; background: transparent; color: var(--cream); border: 1.5px solid #cdb3a8; font-size: 14px; min-height: 44px; padding: 8px 16px; }
 #credit { font-size: 14px; color: #e9d5c9; }
 html.still *, html.still *::before, html.still *::after { animation: none !important; transition: none !important; }
@@ -253,6 +262,7 @@ html.still #snow, html.still #fx { display: none; }
 <div id="snow" aria-hidden="true"></div>
 <main id="app"></main>
 <footer id="credit">Gjord av <a href="https://gelopard.com/" target="_blank" rel="noopener">Gelopard<span class="sr"> (öppnas i ny flik)</span></a>. <span lang="en">Tailoring toys and tools.</span>
+<nav aria-label="Om tjänsten"><a href="/integritet">Integritet</a> <a href="/villkor">Villkor</a> <a id="srclink" href="https://github.com/gelopard/glogg" target="_blank" rel="noopener">Källkod<span class="sr"> (öppnas i ny flik)</span></a></nav>
 <button type="button" id="motion"></button></footer>
 <div id="fx" aria-hidden="true"></div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
@@ -261,7 +271,7 @@ html.still #snow, html.still #fx { display: none; }
   const app = document.getElementById("app");
   const parts = location.pathname.split("/").filter(Boolean);
   const code = parts[0] && /^[A-Za-z]{4}$/.test(parts[0]) ? parts[0].toUpperCase() : null;
-  const mode = !code ? "home" : parts[1] === "admin" ? "admin" : parts[1] === "skarm" ? "screen" : parts[1] === "final" ? "final" : "play";
+  const mode = parts[0] === "integritet" ? "privacy" : parts[0] === "villkor" ? "terms" : !code ? "home" : parts[1] === "admin" ? "admin" : parts[1] === "skarm" ? "screen" : parts[1] === "final" ? "final" : "play";
 
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -378,7 +388,7 @@ html.still #snow, html.still #fx { display: none; }
     if (body) { opt.method = "POST"; opt.body = JSON.stringify(body); opt.headers["content-type"] = "application/json"; }
     const res = await fetch(path, opt);
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Det gick inte. Försök igen.");
+    if (!res.ok) throw Object.assign(new Error(data.error || "Det gick inte. Försök igen."), { status: res.status });
     return data;
   }
 
@@ -660,6 +670,7 @@ html.still #snow, html.still #fx { display: none; }
                 <button id="open" class="ghost"></button>
                 <a class="btn ghost" id="csv" href="/api/t/${code}/csv?token=${encodeURIComponent(token)}">Ladda ner protokoll</a>
               </div>
+              <div class="row" style="margin-top:10px"><button type="button" class="danger small" id="destroy">Radera provningen</button></div>
               <label for="alink">Adminlänk</label>
               <div class="row"><input id="alink" readonly style="flex:1;min-width:0;font-size:14px"><button type="button" class="ghost small" id="acopy">Kopiera</button></div>
               <p class="hint">Spara länken. Den öppnar adminsidan igen om du stänger webbläsaren.</p>
@@ -757,6 +768,17 @@ html.still #snow, html.still #fx { display: none; }
       app.querySelector("#manual").onclick = () => {
         const id = "m-" + (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
         location.href = `/${code}?p=${id}`;
+      };
+      app.querySelector("#destroy").onclick = async (e) => {
+        if (!e.target.dataset.sure) {
+          e.target.dataset.sure = "1";
+          e.target.textContent = "Radera allt för alltid";
+          say("Tryck igen för att radera provningen med alla namn, betyg och bilder.");
+          return;
+        }
+        e.target.disabled = true;
+        try { await api(`/api/t/${code}/admin`, { destroy: true }); try { localStorage.removeItem("glogg-admin-" + code); } catch {} location.href = "/"; }
+        catch (err) { e.target.disabled = false; e.target.textContent = err.message; }
       };
       app.querySelector("#showitems").onchange = async (e) => admin(await api(`/api/t/${code}/admin`, { showItems: e.target.checked }));
       app.querySelector("#reveal").onclick = async () => admin(await api(`/api/t/${code}/admin`, { revealed: !last.revealed }));
@@ -1006,6 +1028,58 @@ html.still #snow, html.still #fx { display: none; }
     }
   }
 
+
+  // ---------- Privacy and terms ----------
+  const UPDATED = "2026-12-20";
+  async function legal(kind) {
+    let info = { operator: "", contact: "", source: "", days: 90 };
+    try { info = await api("/api/info"); } catch {}
+    const who = info.operator ? esc(info.operator) : "Den som driver den här kopian av tjänsten";
+    const mail = info.contact ? `<a href="mailto:${esc(info.contact)}">${esc(info.contact)}</a>` : "";
+    const reach = mail ? `Skriv till ${mail}.` : "Den som driver den här kopian har inte angett någon kontaktväg.";
+    const src = info.source ? `<a href="${esc(info.source)}" target="_blank" rel="noopener">${esc(info.source.replace(/^https?:\/\//, ""))}<span class="sr"> (öppnas i ny flik)</span></a>` : "";
+    const privacy = `
+      <h2>Vem som ansvarar</h2>
+      <p>${who} är personuppgiftsansvarig för det som sparas här. ${reach}</p>
+      <h2>Vad som sparas</h2>
+      <ul>
+        <li><b>Om provningen:</b> dess namn, glöggernas namn och de bilder värden laddar upp.</li>
+        <li><b>Om dig som deltar:</b> namnet du väljer, dina betyg och dina anteckningar. Namnet behöver inte vara ditt riktiga.</li>
+        <li><b>I din webbläsare:</b> ett slumpat id som håller ihop dina betyg, värdens adminnyckel och ditt val om rörelse. Inga kakor sätts.</li>
+      </ul>
+      <p>Det finns inga konton, ingen statistik, inga annonser och inga anrop till andra tjänster.</p>
+      <h2>Vem som ser vad</h2>
+      <p>Före avslöjandet ser ingen dina betyg eller anteckningar, inte heller värden. Alla med provningens kod ser hur många som har röstat. När värden visar resultatet ser alla med koden namn, betyg och anteckningar. Värden kan ladda ner dem som en fil, också före avslöjandet.</p>
+      <h2>Varför</h2>
+      <p>För att genomföra provningen du har valt att delta i. Den rättsliga grunden är berättigat intresse, artikel 6.1 f i dataskyddsförordningen.</p>
+      <h2>Hur länge</h2>
+      <p>Tills värden raderar provningen. Annars raderas den automatiskt ${info.days} dagar efter den senaste ändringen. Då försvinner allt: namn, betyg, anteckningar och bilder.</p>
+      <h2>Var</h2>
+      <p>Hos Cloudflare, Inc., som driver och lagrar tjänsten och ser din ip-adress när sidan hämtas. Cloudflare finns i USA. Överföringen vilar på EU-kommissionens standardavtalsklausuler.</p>
+      <h2>Dina rättigheter</h2>
+      <p>Du kan byta namn och ändra dina betyg själv så länge röstningen är öppen. Värden kan ta bort dig ur provningen eller radera hela provningen. Du har rätt att få veta vad som finns sparat om dig, få det rättat eller raderat och att invända mot behandlingen. ${reach} Du kan också klaga hos Integritetsskyddsmyndigheten, imy.se.</p>`;
+    const terms = `
+      <p>Villkoren gäller den här tjänsten, som drivs av ${info.operator ? who : "den som har publicerat den här kopian"}. Att använda den innebär att du godtar dem. Vad som sparas står under <a href="/integritet">Integritet</a>.</p>
+      <h2>Tjänsten</h2>
+      <p>Den är gratis och har inga konton. Den som har adminlänken till en provning styr den. Tappar du länken kan ingen ge dig den igen.</p>
+      <h2>Ditt ansvar</h2>
+      <p>Du som skapar en provning ansvarar för det du lägger in, och för att dina gäster vet att deras namn, betyg och anteckningar visas för de andra när resultatet visas. Lägg inte in något olagligt, eller något du inte har rätt att använda. Stör inte tjänsten och belasta den inte med automatiska anrop.</p>
+      <h2>Inga garantier</h2>
+      <p>Tjänsten tillhandahålls som den är. Den kan ändras eller stängas, och en provning kan gå förlorad. Ladda ner protokollet om du vill spara det.</p>
+      <p>Så långt svensk lag tillåter ansvarar ${info.operator ? who : "den som driver tjänsten"} inte för skada som uppstår av att tjänsten används. Det begränsar inte ansvar som inte får begränsas enligt lag, eller en konsuments rättigheter enligt tvingande lag.</p>
+      <h2>Lag och tvist</h2>
+      <p>Svensk lag gäller och tvister prövas av svensk domstol. Är du konsument bosatt i ett annat EU- eller EES-land behåller du skyddet i ditt eget lands tvingande regler och kan väcka talan där.</p>
+      <h2>Källkod</h2>
+      <p>Koden är öppen under MIT-licensen${src ? `: ${src}` : ""}. De här villkoren gäller tjänsten, inte koden.</p>
+      <h2>Ändringar</h2>
+      <p>Ändringar publiceras på den här sidan. Att använda tjänsten efter en ändring innebär att du godtar den version som då gäller.</p>`;
+    document.title = (kind === "privacy" ? "Integritet" : "Villkor") + ": Glöggprovning";
+    app.innerHTML = head(kind === "privacy" ? "Integritet" : "Villkor") +
+      `<article class="card prose">${kind === "privacy" ? privacy : terms}<p class="hint">Uppdaterad ${UPDATED}.</p></article>
+       <p class="progress"><a class="btn small" style="background:transparent;border:1.5px solid var(--goldtext);color:var(--goldtext)" href="/">Öppna startsidan</a></p>`;
+    enter(kind);
+  }
+
   // ---------- Loop ----------
   function render(s) {
     if (mode === "admin") return admin(s);
@@ -1034,11 +1108,17 @@ html.still #snow, html.still #fx { display: none; }
       }
       render(s);
     } catch (err) {
-      if (!drawnKey) app.innerHTML = head("Glöggprovning") + `<div class="card"><p>${esc(err.message)}</p><a class="btn" href="/">Till startsidan</a></div>`;
+      // Gone for good (deleted by the host or by age), or never there.
+      if (!drawnKey || err.status === 404) {
+        drawnKey = "gone";
+        app.className = "";
+        app.innerHTML = head("Glöggprovning") + `<div class="card"><p>${esc(err.message)}</p><a class="btn" href="/">Öppna startsidan</a></div>`;
+      }
     }
   }
 
   if (mode === "home") home();
+  else if (mode === "privacy" || mode === "terms") legal(mode);
   else if (mode === "final") finale();
   else {
     tick();

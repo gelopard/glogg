@@ -18,16 +18,16 @@ const PEOPLE = { Anna: [4, 5, 1, 2], Bo: [5, 5, 2, 1], Cecilia: [4, 4, 1, 3] };
 const NOTES = { Anna: [2, 'Jul i en kopp'], Bo: [3, 'Smakar hostmedicin'], Cecilia: [1, 'En klassiker'] };
 
 let server;
-async function start() {
+async function start(vars = []) {
   const state = fs.mkdtempSync(path.join(os.tmpdir(), 'glogg-test-'));
-  server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--persist-to', state], { cwd: path.join(__dirname, '..'), stdio: 'ignore', detached: true });
+  server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--persist-to', state, ...vars.flatMap((v) => ['--var', v])], { cwd: path.join(__dirname, '..'), stdio: 'ignore', detached: true });
   for (let k = 0; k < 60; k++) {
     await sleep(500);
     try { if ((await fetch(B + '/')).ok) return; } catch {}
   }
   throw new Error('the local server did not start');
 }
-function stop() { try { process.kill(-server.pid); } catch {} }
+async function stop() { try { process.kill(-server.pid); } catch {} await sleep(1500); }
 
 async function axe(page, where) {
   await page.evaluate(AXE);
@@ -190,6 +190,32 @@ async function play(name, engine) {
       assert.match(await stranger.textContent('.card'), /Öppna adminlänken/);
     }
     assert.equal((await fetch(`${B}/api/t/ZZZZ/state`)).status, 404);
+
+    // Privacy and terms name who runs this copy, and are linked from every page.
+    assert.deepEqual(await anna.$$eval('#credit nav a', (x) => x.map((a) => a.getAttribute('href'))), ['/integritet', '/villkor', 'https://github.com/gelopard/glogg']);
+    for (const [where, title] of [['integritet', 'Integritet'], ['villkor', 'Villkor']]) {
+      await stranger.goto(`${B}/${where}`);
+      await stranger.waitForSelector('.prose');
+      assert.equal(await stranger.textContent('h1'), title);
+      assert.match(await stranger.textContent('.prose'), /Testbolaget AB/);
+      await axe(stranger, where);
+    }
+    assert.match(await stranger.textContent('.prose'), /MIT-licensen/);
+    await stranger.goto(`${B}/integritet`);
+    await stranger.waitForSelector('.prose');
+    assert.match(await stranger.textContent('.prose'), /raderas den automatiskt 90 dagar/);
+    assert.match(await stranger.textContent('.prose'), /test@example\.com/);
+
+    // The host deletes the tasting: it is gone for everyone.
+    await admin.goto(adminLink);
+    await admin.waitForSelector('#destroy');
+    await admin.click('#destroy');
+    assert.equal((await peek()).name, 'Glöggprovning ' + new Date().getFullYear(), 'one press does not delete');
+    await admin.click('#destroy');
+    await admin.waitForURL(B + '/');
+    assert.equal((await fetch(`${B}/api/t/${code}/state`)).status, 404);
+    assert.equal((await fetch(`${B}/api/t/${code}/img?item=1&token=${token}`)).status, 404);
+    await anna.waitForFunction(() => /Provningen finns inte/.test(document.querySelector('#app').textContent), null, { timeout: 15000 });
     assert.deepEqual(errors, [], 'no script errors');
     console.log(`ok  ${name}`);
   } finally {
@@ -199,13 +225,22 @@ async function play(name, engine) {
 
 (async () => {
   try {
-    await start();
+    await start(['OPERATOR:Testbolaget AB', 'CONTACT:test@example.com']);
     await play('chromium', chromium);
     await play('webkit', webkit);
+    await stop();
+
+    // A tasting nobody touches is forgotten. Here after two seconds instead of ninety days.
+    await start(['RETAIN_DAYS:0.000023']);
+    const made = await (await fetch(B + '/api/new', { method: 'POST', body: JSON.stringify({ name: 'Kort', items: [{ label: 'A' }] }) })).json();
+    assert.equal((await fetch(`${B}/api/t/${made.code}/state`)).status, 200);
+    await sleep(6000);
+    assert.equal((await fetch(`${B}/api/t/${made.code}/state`)).status, 404, 'forgotten after the retention time');
+    console.log('ok  retention');
   } catch (err) {
     console.error(err);
     process.exitCode = 1;
   } finally {
-    stop();
+    await stop();
   }
 })();
