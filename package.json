@@ -20,5 +20,8 @@
     "playwright": "^1.65.1",
     "wrangler": "^4.152.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "ws": "^8.23.4"
+  }
 }
